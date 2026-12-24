@@ -1,4 +1,5 @@
 require('dotenv').config()
+const authMiddleware = require('./middleware/authMiddleware');
 
 const express = require('express')
 const connectDB = require('./config/db')
@@ -9,8 +10,14 @@ const PORT = process.env.PORT || 5000
 
 // Middleware
 app.use(express.json())
-
+app.get('/api/protected', authMiddleware, (req, res) => {
+    res.status(200).json({
+        message: 'You have accessed a protected route',
+        user: req.user
+    })
+});
 // Routes
+
 app.use('/api/auth', authRoutes)
 
 // Connect to MongoDB

@@ -1,19 +1,35 @@
-require('dotenv').config()
 
-const express = require('express')
-const connectDB = require('./config/db')
+require('dotenv').config();
 
-const app = express()
+const authMiddleware = require('./middleware/authMiddleware');
+const express = require('express');
+const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 
-const PORT = process.env.PORT || 5000
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(express.json());
+
+// Protected route
+app.get('/api/protected', authMiddleware, (req, res) => {
+    res.status(200).json({
+        message: 'You have accessed a protected route',
+        user: req.user
+    });
+});
+
+// Routes
+app.use('/api/auth', authRoutes);
 
 // Connect to MongoDB
-connectDB()
+connectDB();
 
 app.get('/', (req, res) => {
-    res.send('Project Management System Backend is running!')
-})
+    res.send('Project Management System Backend is running!');
+});
 
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`)
-})
+    console.log(`Server is running on port ${PORT}`);
+});

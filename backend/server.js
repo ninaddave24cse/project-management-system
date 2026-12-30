@@ -2,9 +2,11 @@
 require('dotenv').config();
 
 const authMiddleware = require('./middleware/authMiddleware');
+const authorizeRoles = require('./middleware/roleMiddleware');
 const express = require('express');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -20,6 +22,12 @@ app.get('/api/protected', authMiddleware, (req, res) => {
     });
 });
 
+app.get('/api/admin', authMiddleware, authorizeRoles('admin'), (req, res) => {
+    res.status(200).json({
+        message: 'Welcome, admin!',
+        user: req.user
+    });
+});
 // Routes
 app.use('/api/auth', authRoutes);
 
